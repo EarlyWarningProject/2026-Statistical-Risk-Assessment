@@ -130,8 +130,8 @@ those chunks on.
 | UN WPP | infant mortality | 2024 Revision | no new release |
 | UCDP Battle-Related Deaths | battledeaths | **v26.1** (was v25.1) | dyadic version |
 | Powell & Thyne | coup attempts | through 2025 | **the URL scrape stopped working in 2026**; now read from `input/pt_20260708.xlsx` |
-| EPR / GROWup | discrimpop | **through 2020** | carried forward — identical for all countries 2024→2025 |
-| HIEF (Draznova) | efindex | **through 2013** | carried forward, then backfilled with Alesina et al. 2003 `elf.ethnic` |
+| EPR / GROWup | discrimpop | **through 2020** | carried forward; all 168 countries flat 2020–2025 |
+| HIEF (Draznova) | efindex | **through 2013** | carried forward (166 of 168 flat 2013–2025); where HIEF never covered a country, the static Alesina et al. 2003 `elf.ethnic` |
 | OHCHR | ios.iccpr1 | 2026 check, no new ratifications | last change: Morocco 2022 |
 | internal spreadsheets | region dummies | static | `reg.afr` is the omitted reference category |
 
@@ -258,8 +258,12 @@ Items 10–15 are open; see below. **Item 15 (`discrimpop`) is the one to watch.
 
 `discrimpop` carries **the largest coefficient in the model** — 1.01, odds ratio
 2.75, well ahead of the next largest (`even_civilrights`, −0.83). Its source, the
-EPR / GROWup dataset, has **not published past 2020**. Every value for 2021–2025 is
-carried forward, and it is identical for all 168 countries between 2024 and 2025.
+EPR / GROWup dataset, has **not published past 2020**, so every country's value is
+carried forward from its 2020 reading: **all 168 countries are flat across
+2020–2025**, six years. Only two countries changed value between 2019 and 2020, so
+in practice the series has been static since 2019. (Countries still differ from
+each other — 37 distinct values in 2025, range 0–0.5 — it is the *time* dimension
+that is dead.)
 
 This is not currently distorting anything much — `discrimpop` is near-static within
 country (mean within-country SD 0.033; zero within-country variation for 105 of 173
