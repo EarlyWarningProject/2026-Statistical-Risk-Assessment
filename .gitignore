@@ -1,0 +1,10 @@
+.DS_Store
+.Rproj.user/
+.Rhistory
+.RData
+*.Rproj.user
+
+# knitr intermediates
+*_files/
+*.knit.md
+*.utf8.md
