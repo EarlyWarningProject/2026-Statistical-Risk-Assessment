@@ -250,9 +250,10 @@ and only because of the FOOS origin range.
 | 7 | Stale name `mk_ongoing_count_log` (missing `2`) | 4 | 27 Aug | No — the branches never fired; the correctly-named branch in the main loop did |
 | 8 | `bigshiftvariables_*.csv` sign inverted | 4 | 27 Aug | **Yes, in a deliverable** — risk-raising factors were exported negative, disagreeing with `meanshifts_*.rds`. No code consumer, so safe to flip |
 | 9 | Party-ban dummies had no reference category | 3 | 27 Aug | No — refit is bit-identical; the penalty was already zeroing `partyban.new.2`. Buys robustness, not a different answer |
-| 16 | Backfill from future values | 2 | assessed | No — 2 country-years out of 9,631, one year deep, value 0, no onsets |
+| 17 | Backfill from future values | 2 | assessed | No — 2 country-years out of 9,631, one year deep, value 0, no onsets |
+| 10 | V-Dem version not pinned; V-Dem restates back-history | 2 | open | **Not this year's forecast** — but it materially moved *last* year's baseline for Bangladesh (rank 18 → 8 on the same forecast year) |
 
-Items 10–15 are open; see below. **Item 15 (`discrimpop`) is the one to watch.**
+Items 10–16 are open; see below. **Items 10 (V-Dem restatement) and 16 (`discrimpop`) are the ones to watch.**
 
 ### ⚠️ The standing concern: `discrimpop`
 
@@ -334,28 +335,72 @@ Worth raising with USHMM rather than letting it drift.
    18→24, Nepal 1995 66→68, Afghanistan 1996 1→2), none crossing the top-30 line.
    The change buys robustness, not a different answer.
 
+### Open — reproducibility
+
+10. **We do not pin the V-Dem version.** Stage 2 calls `data(vdem)` from the
+    `vdemdata` package, which serves whatever release is current at run time, and
+    nothing in the repo records which release was used. V-Dem also **restates its
+    back-history** with each release, so this is not merely a labelling gap —
+    re-running an old script against a newer package does not reproduce the old
+    numbers.
+
+    Scale of the restatement this cycle, comparing the 2025 and 2026 prepared
+    predictor files across the 9,463 overlapping country-years (1960–2024):
+    **100% of country-years in every decade** had at least one revised source
+    predictor, averaging 2.3–3.5 variables each. It is concentrated in
+    `ses_power_dist` (9,208 cells), `freediscussion` (8,173) and `gdppcgrowth`
+    (4,049). Most of it is small — median change under 2% of a standard deviation
+    — and two of those three carry a zero coefficient this year. But binary V-Dem
+    variables occasionally flip category, and those are not small: `even_civilrights`
+    flipped for four countries, and it carries the second-largest coefficient in
+    the model (−0.834, odds ×2.30).
+
+    The clearest case is **Bangladesh**. Its 2024 `even_civilrights` was `1` in
+    last cycle's data and `0` in this cycle's — matching `0` for 2018–2023 and `0`
+    for 2025, so the old value now looks like a one-year anomaly V-Dem has
+    withdrawn. Re-running the *same* forecast year (2024-origin) with current data
+    moves Bangladesh from the published 3.77% / rank 18 to 6.83% / rank 8. Its
+    apparent rise into this cycle's top ten is therefore almost entirely the
+    baseline moving, not Bangladesh moving: within the current vintage
+    `even_civilrights` did not change for Bangladesh between 2024 and 2025 at all.
+
+    Two consequences worth holding onto:
+    - Year-over-year comparisons — of country ranks *and* of accuracy statistics —
+      are never quite apples-to-apples, because the training data is restated too.
+    - The same exposure applies to the **current** forecast and we cannot yet see
+      it. Everything above compares 2024, the only year present in both vintages.
+      This cycle's forecast runs off 2025 values, which have no prior vintage to
+      check against. If V-Dem restates 2025 next spring the way it restated 2024,
+      we will only find out then.
+
+    Minimum fix: record the `vdemdata` package version and the V-Dem release number
+    in the repo each cycle. Better: pin the version. Worth doing before next cycle:
+    check historically how often V-Dem's most recent year gets revised in the
+    following release — if the newest year is systematically the least stable, that
+    is a quantifiable reason to discount movement in it.
+
 ### Open — hygiene
 
-10. **Dead line:** `colnames(elastic.model$beta) <- colnames(predictornames.fullest)`
+11. **Dead line:** `colnames(elastic.model$beta) <- colnames(predictornames.fullest)`
     assigns `NULL` (`colnames()` of a character vector).
-11. **`View(finalresults)`** is in the production path and fails non-interactively.
-12. **Duplicate-ccode check disabled** in stage 1 — better as `stopifnot()` than a
+12. **`View(finalresults)`** is in the production path and fails non-interactively.
+13. **Duplicate-ccode check disabled** in stage 1 — better as `stopifnot()` than a
     commented-out `View()`.
-13. **Repo hygiene:** no `.Rproj` (2025 had one), no `.gitignore`; ~108 MB of
-    cached inputs committed; `FOOSforecasts_14Aug2026.gsheet` is a Google Drive
-    shortcut stub that should not be tracked.
-14. **Five country-years have an ongoing mass killing but neither targeting flag
+14. **Repo hygiene:** no `.Rproj` (2025 had one); ~108 MB of cached inputs
+    committed; `FOOSforecasts_14Aug2026.gsheet` is a Google Drive shortcut stub
+    that should not be tracked.
+15. **Five country-years have an ongoing mass killing but neither targeting flag
     set.** Minor data quirk in the stage-1 event coding; worth a look.
 
 ### Assessed — data currency and lookahead
 
-15. **`discrimpop` frozen since 2020, `efindex` since 2013.** See the standing
+16. **`discrimpop` frozen since 2020, `efindex` since 2013.** See the standing
     concern above — `discrimpop` has the largest coefficient in the model and its
     source has not published in five years. `efindex` (HIEF, last release 2013) is
     the same shape of problem but with a much smaller coefficient; it is carried
     forward and, where HIEF never covered a country at all, replaced with the
     static Alesina et al. 2003 `elf.ethnic`.
-16. **Backfill from future values — characterized, and immaterial.** Only two of
+17. **Backfill from future values — characterized, and immaterial.** Only two of
     the twelve fill operations in stage 2 use `fromLast = TRUE`:
 
     | variable | source coverage | backfilled country-years | detail |
@@ -368,6 +413,11 @@ Worth raising with USHMM rather than letting it drift.
     only past information and is fine. No effect on the FOOS numbers.
 
 ## Changelog
+
+**2026 cycle, 27 Aug — later additions**
+- Recorded the V-Dem restatement problem as known issue 10: we do not pin the
+  V-Dem version, and V-Dem restates its back-history, so old scripts do not
+  reproduce old numbers. Includes the Bangladesh worked example.
 
 **2026 cycle, 27 Aug (`model_27Aug2026.R`, `interpretshifts_2026.Rmd`)**
 - Dropped `partyban.new.2` so the party-ban dummies have an explicit omitted
